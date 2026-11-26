@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>FIXVERSE: อาณาจักรซ่อมไอที</title>
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    /* สไตล์สำหรับเมนูเลือกระดับความยาก */
+    .diff-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .7rem;
+      justify-content: center;
+      margin: .5rem 0
+    }
+
+    .diff-btn {
+      flex: 1 1 140px;
+      min-width: 140px;
+      padding: .9rem .5rem;
+      border: 2px solid var(--mut);
+      border-radius: 12px;
+      background: #1a1d2e;
+      color: var(--fg);
+      cursor: pointer;
+      font-family: inherit;
+      font-size: .95rem;
+      transition: border-color .2s, background .2s;
+      line-height: 1.6
+    }
+
+    .diff-btn:hover {
+      border-color: #60a5fa;
+      background: #1e2742
+    }
+
+    .all-btn {
+      border-color: #a78bfa
+    }
+
+    .all-btn:hover {
+      border-color: #c4b5fd;
+      background: #1e1a2e
+    }
+
+    /* ป้ายระดับใน card ลูกค้า */
+    #diff-badge {
+      margin-left: .4rem;
+      font-size: .8rem
+    }
+
+    #screen-symptom {
+      display: block;
+      margin-top: .25rem;
+      font-size: .8rem
+    }
+
+    /* ชิ้นส่วนหลอก — กล่องสีเหลืองจาง */
+    .pt.suspicious {
+      filter: drop-shadow(0 0 6px #f59e0b88)
+    }
+  </style>
+</head>
+
+<body>
+  <div class="wrap">
+    <h1>🛠️ FIXVERSE: อาณาจักรซ่อมไอที <span class="stat" id="stat"></span></h1>
+
+    <!-- หน้าเมนูเลือกระดับ (แสดงก่อน) -->
+    <div id="menu" class="card" style="text-align:center"></div>
+
+    <!-- หน้าเกมหลัก (ซ่อนจนกว่าจะเลือกระดับ) -->
+    <div id="game" hidden>
+      <!-- การ์ดข้อมูลลูกค้า -->
+      <div class="card cust">
+        <div class="av">🧑‍💻</div>
+        <div>
+          <!-- ชื่อลูกค้าและป้ายระดับ -->
+          <small id="who"></small><small id="diff-badge" style="color:var(--mut)"></small>
+          <!-- อาการที่เห็นบนจอ -->
+          <small id="screen-symptom" style="color:var(--bad)"></small>
+          <div id="say"></div>
+        </div>
+      </div>
+
+      <!-- พื้นที่เครื่องมือและ SVG พีซี -->
+      <div class="card">
+        <div class="tools" id="tools"></div>
+        <svg id="pc" viewBox="0 0 820 440">
+          <defs>
+            <linearGradient id="pcb" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#1f8a55" />
+              <stop offset="1" stop-color="#0e4a30" />
+            </linearGradient>
+            <linearGradient id="metal" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#e2e8f0" />
+              <stop offset="1" stop-color="#8d97ad" />
+            </linearGradient>
+            <linearGradient id="dark" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#3a3f4c" />
+              <stop offset="1" stop-color="#14161c" />
+            </linearGradient>
+            <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#f8dc7a" />
+              <stop offset="1" stop-color="#b8860b" />
+            </linearGradient>
+            <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#2b3160" />
+              <stop offset="1" stop-color="#1a1d3a" />
+            </linearGradient>
+          </defs>
+          <!-- พื้นหลัง scene -->
+          <rect width="820" height="440" fill="url(#wall)" />
+          <rect y="414" width="820" height="26" fill="#6b4a2b" />
+          <!-- จอมอนิเตอร์ -->
+          <rect x="590" y="40" width="226" height="168" rx="10" fill="#1b1d24" stroke="#555" stroke-width="2" />
+          <rect x="600" y="50" width="206" height="140" fill="#05060a" />
+          <!-- พื้นที่แสดงอาการบนจอ -->
+          <g id="scr"></g>
+          <!-- LED สถานะเครื่อง -->
+          <circle id="led" cx="790" cy="199" r="3" fill="#444" />
+          <!-- ขาตั้งจอและแป้นพิมพ์ -->
+          <rect x="690" y="208" width="26" height="40" fill="#2a2d36" />
+          <rect x="655" y="246" width="96" height="8" rx="4" fill="#2a2d36" />
+          <rect x="600" y="300" width="200" height="14" rx="3" fill="#2a2d36" />
+          <g fill="#555">
+            <rect x="606" y="303" width="20" height="8" />
+            <rect x="630" y="303" width="20" height="8" />
+            <rect x="654" y="303" width="20" height="8" />
+            <rect x="678" y="303" width="20" height="8" />
+            <rect x="702" y="303" width="20" height="8" />
+            <rect x="726" y="303" width="20" height="8" />
+            <rect x="750" y="303" width="40" height="8" />
+          </g>
+          <!-- กลุ่มชิ้นส่วนพีซี (เติมโดย game.js) -->
+          <g id="cs" transform="translate(48,10)"></g>
+        </svg>
+      </div>
+
+      <!-- บันทึกการตรวจสอบ -->
+      <div class="card" id="log"></div>
+
+      <!-- แถวปุ่มควบคุม -->
+      <div class="row">
+        <button class="main" id="pwr">⏻ กดเปิดเครื่อง</button>
+        <button id="spare" hidden></button>
+        <button id="hint">💡 ขอใบ้ (−15)</button>
+        <button class="main" id="next" hidden>งานต่อไป ▶</button>
+      </div>
+    </div>
+
+    <!-- หน้าสรุปผล (แสดงหลังจบเกม) -->
+    <div id="end" class="card" hidden style="text-align:center"></div>
+  </div>
+
+  <!-- โหลด JS ตามลำดับที่ถูกต้อง -->
+  <script src="js/data.js"></script>
+  <script src="js/art.js"></script>
+  <script src="js/game.js"></script>
+</body>
+
+</html>
