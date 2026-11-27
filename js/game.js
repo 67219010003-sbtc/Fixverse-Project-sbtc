@@ -403,6 +403,15 @@ $('next').onclick=()=>{
 };
 
 // ============================================================
-// เริ่มต้น — แสดงเมนูก่อน
+// เริ่มต้น — ตรวจ URL param ?diff= ก่อน แล้วแสดงเมนูหรือเข้าเกมเลย
 // ============================================================
-showMenu();
+(function(){
+  const params = new URLSearchParams(location.search);
+  const d = params.get('diff');
+  if(d && ['easy','medium','hard','all'].includes(d)){
+    currentDiff = d;
+    start();
+  } else {
+    showMenu();
+  }
+})();
